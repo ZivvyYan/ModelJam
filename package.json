@@ -22,6 +22,11 @@
     "electron": "45.8.2",
     "electron-builder": "26.18.0"
   },
+  "overrides": {
+    "tar@7": "8.2.3",
+    "minimatch@>=9 <11": "11.0.30",
+    "semver@7": "7.8.6"
+  },
   "build": {
     "appId": "io.github.zivvyyan.modeljam",
     "productName": "ModelJam",
