@@ -30,6 +30,8 @@ The [demo and screenshots](docs/design/README.md) show the actual app with scrip
 
 **[Windows x64](https://github.com/ZivvyYan/ModelJam/releases/latest)**　[Installer](https://github.com/ZivvyYan/ModelJam/releases/download/v0.1.0/ModelJam-0.1.0-Setup-x64.exe)　[Portable](https://github.com/ZivvyYan/ModelJam/releases/download/v0.1.0/ModelJam-0.1.0-Portable-x64.exe)　[SHA-256](https://github.com/ZivvyYan/ModelJam/releases/download/v0.1.0/SHA256SUMS.txt)
 
+[Code signing policy](docs/code-signing.md)　[Privacy policy](SECURITY.md#privacy-policy)
+
 1. **Open ModelJam.** It checks for existing connections. After signing in to Codex or opening a signed-in Antigravity session for Gemini, choose **Connections → Detect connections**. Claude and DeepSeek require API access. [Connection guide](adapters/README.md)
 2. **Pick a member.** Click the avatars at the top right to choose access, model and supported reasoning level. One connected model is enough. It can play several roles.
 3. **Try a question.** Choose **Compare two options**, **Plan my week** or **Polish an email** to fill a draft. Edit before sending. For a single reply, select **Mention only** and name one member.

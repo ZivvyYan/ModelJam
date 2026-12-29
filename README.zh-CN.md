@@ -30,6 +30,8 @@ Codex 按 18 人算，推荐包场。Gemini 按 15 人算，建议按人付费�
 
 **[Windows x64](https://github.com/ZivvyYan/ModelJam/releases/latest)**　[安装版](https://github.com/ZivvyYan/ModelJam/releases/download/v0.1.0/ModelJam-0.1.0-Setup-x64.exe)　[便携版](https://github.com/ZivvyYan/ModelJam/releases/download/v0.1.0/ModelJam-0.1.0-Portable-x64.exe)　[校验值](https://github.com/ZivvyYan/ModelJam/releases/download/v0.1.0/SHA256SUMS.txt)
 
+[代码签名政策（Code signing policy）](docs/code-signing.md)　[隐私政策](SECURITY.md#privacy-policy)
+
 1. **打开 ModelJam。** 启动时会自动检测连接。登录 Codex 或打开已登录的 Antigravity 后，可以点「模型连接 → 自动检测」刷新。Claude 和 DeepSeek 需要填入各自的 API 密钥。[查看接入方式](adapters/README.md)
 2. **选一个成员。** 点右上角的头像，选择接入方式、具体模型和支持的推理强度。只连一个模型也能用，它可以担任多个角色。
 3. **试发一条消息。** 点「比较两个方案」「一周计划」或「润色邮件」填入草稿，改好再发送。想先看一次回复，选择「仅限 @ 的模型」并点名一位成员。
