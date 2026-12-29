@@ -1,0 +1,61 @@
+{
+  "format": "modeljam/workflow-v1",
+  "workflow": {
+    "id": "review",
+    "name": "Email polish",
+    "stages": [
+      {
+        "input": "all",
+        "onRevision": false,
+        "onConflict": false,
+        "slots": [
+          {
+            "role": "planner",
+            "agent": "codex",
+            "title": "",
+            "task": "Identify the audience, tone, request, facts and deadlines in the draft."
+          }
+        ]
+      },
+      {
+        "input": "all",
+        "onRevision": false,
+        "onConflict": false,
+        "slots": [
+          {
+            "role": "writer",
+            "agent": "gemini",
+            "title": "",
+            "task": "Write a short subject and one clear version of the email. Preserve names, dates and the sender’s intended meaning."
+          }
+        ]
+      },
+      {
+        "input": "all",
+        "onRevision": false,
+        "onConflict": false,
+        "slots": [
+          {
+            "role": "critic",
+            "agent": "claude",
+            "title": "",
+            "task": "Check for invented details, missing requests and mismatches in tone. Give concrete feedback when needed."
+          }
+        ]
+      },
+      {
+        "input": "all",
+        "onRevision": true,
+        "onConflict": false,
+        "slots": [
+          {
+            "role": "editor",
+            "agent": "gemini",
+            "title": "",
+            "task": "Apply the review and return only a subject and the finished email. Do not add facts or commitments."
+          }
+        ]
+      }
+    ]
+  }
+}

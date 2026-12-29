@@ -1,0 +1,44 @@
+# Dependencies and local build outputs
+node_modules/
+dist/
+out/
+coverage/
+__pycache__/
+*.py[cod]
+*.log
+*.pid
+.tmp-*
+.venv/
+.venv-*/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local workspaces and credentials
+.env
+.env.*
+!.env.example
+.relay/
+.codex/
+.gemini/
+.claude/
+.modeljam/
+providers/
+*.token
+*.cookie
+*.pem
+*.pfx
+*.p12
+*.key
+*.db
+*.sqlite*
+*-threads.json
+adapters/config*.json
+
+# Old prototype helpers and marks are intentionally kept out of distributions.
+*-relay*.cmd
+relay-npm.cmd
+assets/relay-mark.svg
+assets/conflux-mark.*
+adapters/antigravity-read-response.py

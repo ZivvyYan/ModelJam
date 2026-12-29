@@ -1,0 +1,54 @@
+{
+  "format": "modeljam/workflow-v1",
+  "workflow": {
+    "id": "evolve",
+    "name": "Learn by example",
+    "stages": [
+      {
+        "input": "all",
+        "onRevision": false,
+        "onConflict": false,
+        "slots": [
+          {
+            "role": "practical",
+            "agent": "codex",
+            "title": "",
+            "task": "Teach the idea using a simple everyday example, working through each step."
+          },
+          {
+            "role": "explorer",
+            "agent": "gemini",
+            "title": "",
+            "task": "Develop a contrasting example or counterexample that exposes a common misconception."
+          }
+        ]
+      },
+      {
+        "input": "all",
+        "onRevision": false,
+        "onConflict": false,
+        "slots": [
+          {
+            "role": "judge",
+            "agent": "claude",
+            "title": "",
+            "task": "Compare the two explanations for correctness and accessibility. Explain which example teaches which point well."
+          }
+        ]
+      },
+      {
+        "input": "all",
+        "onRevision": false,
+        "onConflict": false,
+        "slots": [
+          {
+            "role": "evolver",
+            "agent": "deepseek",
+            "title": "",
+            "task": "Give one clear explanation, one worked example and a short self-check with an answer. Keep the user's stated level in mind."
+          }
+        ]
+      }
+    ]
+  }
+}

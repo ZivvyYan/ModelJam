@@ -1,0 +1,54 @@
+{
+  "format": "modeljam/workflow-v1",
+  "workflow": {
+    "id": "team",
+    "name": "Weekly plan",
+    "stages": [
+      {
+        "input": "all",
+        "onRevision": false,
+        "onConflict": false,
+        "slots": [
+          {
+            "role": "planner",
+            "agent": "codex",
+            "title": "",
+            "task": "Identify fixed commitments, deadlines, time available and dependencies. Flag missing information before allocating work."
+          }
+        ]
+      },
+      {
+        "input": "all",
+        "onRevision": false,
+        "onConflict": false,
+        "slots": [
+          {
+            "role": "analyst",
+            "agent": "gemini",
+            "title": "",
+            "task": "Create a realistic calendar with focus blocks, breaks and deliberate spare capacity."
+          },
+          {
+            "role": "auditor",
+            "agent": "claude",
+            "title": "",
+            "task": "Independently check for scheduling conflicts, deadline risk and missing dependencies. Suggest what to postpone first."
+          }
+        ]
+      },
+      {
+        "input": "all",
+        "onRevision": false,
+        "onConflict": false,
+        "slots": [
+          {
+            "role": "synthesis",
+            "agent": "codex",
+            "title": "",
+            "task": "Provide the weekly plan, a short priority list for today and a fallback if a day is lost. Mark assumptions explicitly."
+          }
+        ]
+      }
+    ]
+  }
+}

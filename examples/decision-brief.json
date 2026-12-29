@@ -1,0 +1,67 @@
+{
+  "format": "modeljam/workflow-v1",
+  "workflow": {
+    "id": "debate",
+    "name": "Decision brief",
+    "stages": [
+      {
+        "input": "all",
+        "onRevision": false,
+        "onConflict": false,
+        "slots": [
+          {
+            "role": "proposer",
+            "agent": "codex",
+            "title": "",
+            "task": "Recommend an option using the user's priorities. Make the strongest case you can support, with a concrete example."
+          },
+          {
+            "role": "skeptic",
+            "agent": "gemini",
+            "title": "",
+            "task": "Independently identify a reason the recommendation might fail. Describe the alternative and what would change your mind."
+          }
+        ]
+      },
+      {
+        "input": "all",
+        "onRevision": false,
+        "onConflict": false,
+        "slots": [
+          {
+            "role": "mapper",
+            "agent": "claude",
+            "title": "",
+            "task": "List points of agreement and exact disagreements that could change the decision. Do not treat a difference of taste as a factual dispute."
+          }
+        ]
+      },
+      {
+        "input": "previous",
+        "onRevision": false,
+        "onConflict": true,
+        "slots": [
+          {
+            "role": "verifier",
+            "agent": "deepseek",
+            "title": "",
+            "task": "Check only the disputed claims. Label what you can establish from the supplied information and what still needs confirmation."
+          }
+        ]
+      },
+      {
+        "input": "all",
+        "onRevision": false,
+        "onConflict": false,
+        "slots": [
+          {
+            "role": "synthesis",
+            "agent": "codex",
+            "title": "",
+            "task": "Give a short recommendation, one trade-off and one next step. If the choice depends on missing information, ask the most important question."
+          }
+        ]
+      }
+    ]
+  }
+}

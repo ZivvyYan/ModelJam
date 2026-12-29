@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="description" content="ModelJam is a local-first multi-model group chat workspace." />
+    <title>ModelJam</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="workflow.css" />
+  </head>
+  <body>
+    <div class="app-shell" id="app">
+      <aside class="sidebar" aria-label="Rooms and navigation">
+        <div class="brand-row">
+          <div class="brand-mark" aria-label="ModelJam">
+            <img class="brand-logo" src="assets/modeljam-mark.svg" alt="" aria-hidden="true" />
+          </div>
+          <div class="brand-name">ModelJam</div>
+          <span class="preview-pill">preview</span>
+        </div>
+
+        <button class="new-room-button" data-action="new-room">
+          <span class="icon" data-icon="plus"></span>
+          <span>New room</span>
+          <span class="shortcut">Ctrl K</span>
+        </button>
+
+        <div class="sidebar-section room-section">
+          <div class="section-label-row">
+            <span class="section-label">Your rooms</span>
+            <button class="icon-button subtle" aria-label="Room options" data-action="room-options"><span class="icon" data-icon="dots"></span></button>
+          </div>
+          <nav class="room-list" id="room-list"></nav>
+        </div>
+
+        <div class="sidebar-spacer"></div>
+
+        <div class="sidebar-footer">
+          <button class="footer-button" data-action="manage-adapters"><span class="icon" data-icon="plug"></span><span>Connections</span></button>
+          <button class="footer-button" data-action="settings"><span class="icon" data-icon="settings"></span><span>Settings</span></button>
+          <button class="footer-button user-button" data-action="profile"><span class="user-avatar small"><img src="assets/modeljam-mark.svg" alt="" aria-hidden="true"></span><span class="user-name">You</span><span class="icon" data-icon="chevron"></span></button>
+        </div>
+      </aside>
+
+      <main class="workspace" aria-label="Active room">
+        <header class="topbar">
+          <div class="room-heading">
+            <div class="room-heading-icon"><span class="icon" data-icon="layers"></span></div>
+            <div>
+              <h1 id="room-title"></h1>
+            </div>
+          </div>
+          <div class="topbar-actions">
+            <div class="connection-status"><span class="status-pulse"></span><span id="connection-status-label">Checking local adapters…</span></div>
+            <button class="icon-button" aria-label="Search room" data-action="search"><span class="icon" data-icon="search"></span></button>
+            <button class="icon-button" aria-label="Room settings" data-action="room-settings"><span class="icon" data-icon="sliders"></span></button>
+            <button class="icon-button avatar-stack-button" aria-label="Show participants" data-action="toggle-inspector"><span class="agent-stack" id="agent-stack"></span></button>
+          </div>
+        </header>
+
+        <section class="chat-scroller" id="chat-scroller" aria-live="polite">
+          <div class="chat-content" id="chat-content"></div>
+        </section>
+
+        <footer class="composer-wrap">
+          <div class="thinking-strip" id="thinking-strip" hidden>
+            <span class="thinking-wave"><i></i><i></i><i></i></span>
+            <span id="thinking-copy">Agents are thinking in parallel</span>
+            <button class="stop-link" data-action="stop-run">Stop</button>
+          </div>
+          <div class="composer-shell" id="composer-shell">
+            <div class="composer-toolbar">
+              <input type="file" id="text-attachment" accept=".txt,.md,.csv,.tsv,.json,.yaml,.yml,.xml,.html,.css,.ts,.js,.jsx,.tsx,.cjs,.py,.java,.kt,.go,.rs,.c,.cpp,.h,.sql,.toml,.tex,.log,.rst" hidden>
+              <button type="button" class="composer-tool" aria-label="Attach a text file" title="Insert a text file into the draft" data-action="attach"><span class="icon" data-icon="paperclip"></span></button>
+              <button class="composer-tool mention-tool" aria-label="Mention an agent" data-action="toggle-mentions"><span class="icon" data-icon="at"></span><span class="tool-label">Mention</span></button>
+              <div class="composer-spacer"></div>
+              <div class="mode-menu-wrap">
+                <select class="mode-select mode-select-native" id="mode-select" aria-hidden="true" tabindex="-1">
+                  <option value="parallel">Parallel — all selected</option>
+                  <option value="mention">Mention only</option>
+                  <option value="roundtable">Round table</option>
+                  <option value="workflow">Custom workflows</option>
+                </select>
+                <button class="mode-trigger" id="mode-trigger" type="button" data-action="toggle-mode-menu" aria-haspopup="listbox" aria-controls="mode-menu" aria-expanded="false">
+                  <span class="mode-trigger-label">Parallel — all selected</span><span class="mode-trigger-chevron" data-icon="chevron" aria-hidden="true"></span>
+                </button>
+                <div class="mode-menu" id="mode-menu" role="listbox" aria-labelledby="mode-trigger" hidden>
+                  <button type="button" class="mode-option selected" role="option" data-action="select-mode" data-mode="parallel"><span class="mode-option-mark parallel"></span><span><strong>Parallel</strong><small>All selected models</small></span></button>
+                  <button type="button" class="mode-option" role="option" data-action="select-mode" data-mode="mention"><span class="mode-option-mark mention"></span><span><strong>Mention only</strong><small>Only models you call</small></span></button>
+                  <button type="button" class="mode-option" role="option" data-action="select-mode" data-mode="roundtable"><span class="mode-option-mark roundtable"></span><span><strong>Round table</strong><small id="roundtable-hint">Models can @ each other</small></span></button>
+                  <button type="button" class="mode-option" role="option" data-action="select-mode" data-mode="workflow" aria-haspopup="dialog"><span class="mode-option-mark workflow"></span><span><strong>Custom workflows</strong><small>Assign roles and stages</small></span><span data-icon="chevron"></span></button>
+                </div>
+              </div>
+              <button type="button" class="composer-tool" data-action="edit-workflow" aria-label="Custom workflows" title="Custom workflows" aria-haspopup="dialog"><span class="icon" data-icon="flow"></span></button>
+            </div>
+            <textarea id="composer-input" rows="1" placeholder="Message the room… Use @ to call an agent"></textarea>
+            <div class="composer-bottom">
+              <div class="selected-agents" id="selected-agents"></div>
+              <div class="composer-send-row"><span class="composer-hint">↵ to send — shift + ↵ for newline</span><button class="send-button" data-action="send" aria-label="Send message"><span class="icon" data-icon="arrowUp"></span></button></div>
+            </div>
+          </div>
+          <div class="composer-caption">
+            <button type="button" class="memory-shortcut" aria-controls="memory-panel" data-action="show-memory">
+              <span class="icon" data-icon="bookmark"></span><span id="memory-shortcut-text">Room memory</span>
+            </button>
+          </div>
+        </footer>
+      </main>
+
+      <div class="panel-resizer" id="panel-resizer" role="separator" aria-orientation="vertical" aria-label="Resize participants panel" tabindex="0"></div>
+      <aside class="inspector" id="inspector" aria-label="Room details">
+        <div class="inspector-header">
+          <div><span class="panel-kicker">Room control</span><h2>Participants</h2></div>
+          <button class="icon-button subtle inspector-close" aria-label="Close panel" data-action="toggle-inspector"><span class="icon" data-icon="panelRight"></span></button>
+        </div>
+        <div class="inspector-actions">
+          <button class="inspector-action" data-action="add-participant"><span class="icon" data-icon="plus"></span><span>Add people</span></button>
+          <button class="inspector-action leave" data-action="leave-room"><span>Leave room</span></button>
+        </div>
+        <div class="participant-picker" id="participant-picker" hidden></div>
+        <div class="participant-list" id="participant-list"></div>
+        <div class="panel-divider"></div>
+        <section class="memory-section" id="memory-panel" aria-label="Room memory">
+          <div class="section-heading"><div><span class="panel-kicker">Shared state</span><h3>Room memory</h3></div><div class="memory-tools">
+            <button class="icon-button subtle" aria-label="Room memory settings" data-action="room-settings"><span class="icon" data-icon="sliders"></span></button>
+            <button class="icon-button subtle" aria-label="Add memory" data-action="add-memory"><span class="icon" data-icon="plus"></span></button>
+          </div></div>
+          <button class="memory-paused" data-action="room-settings" id="memory-paused" hidden>Sharing paused</button>
+          <div class="memory-list" id="memory-list"></div>
+          <button class="memory-add" id="memory-add" data-action="add-memory"><span class="icon" data-icon="plus"></span> Add a memory</button>
+        </section>
+      </aside>
+    </div>
+
+    <div class="mention-popover" id="mention-popover" hidden></div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div id="quota-popover" class="quota-popover" popover="auto" role="dialog" aria-labelledby="quota-heading">
+      <div class="quota-heading-row">
+        <h3 id="quota-heading"></h3>
+        <button class="icon-button" data-action="close-quota" aria-label="Close"><span data-icon="close"></span></button>
+      </div>
+      <div id="quota-details" aria-live="polite"></div>
+      <div class="quota-refresh-row">
+        <span id="quota-checked"></span>
+        <button data-action="refresh-quota" type="button">Refresh</button>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="room-modal" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="new-room-title">
+        <div class="modal-header"><div><span class="panel-kicker">New workspace</span><h2 id="new-room-title">Create a room</h2></div><button class="icon-button subtle" data-action="close-modal" aria-label="Close"><span class="icon" data-icon="close"></span></button></div>
+        <label class="field-label" for="room-name-input">Room name</label>
+          <input id="room-name-input" class="text-input" maxlength="90" placeholder="e.g. Weekend plans" autocomplete="off" />
+        <label class="field-label" for="room-purpose-input">Purpose <span>optional</span></label>
+        <textarea id="room-purpose-input" class="text-input purpose-input" rows="3" maxlength="1200" placeholder="What should this room help you finish?"></textarea>
+        <label class="share-instructions"><input id="room-purpose-shared" type="checkbox">Include this purpose in model requests</label>
+        <div class="modal-actions"><button class="secondary-button" data-action="close-modal">Cancel</button><button class="primary-button" data-action="create-room">Create room <span class="icon" data-icon="arrowRight"></span></button></div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="settings-modal" hidden>
+      <div class="modal settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+        <div class="modal-header">
+          <h2 id="settings-title">Settings</h2>
+          <button class="icon-button subtle" data-action="close-settings" aria-label="Close settings"><span class="icon" data-icon="close"></span></button>
+        </div>
+        <div class="language-setting">
+          <span class="settings-label" id="language-label">Language</span>
+          <div class="language-switch" role="group" aria-labelledby="language-label">
+            <button type="button" data-action="language" data-language="zh-CN" lang="zh-CN" aria-pressed="false">简体中文</button>
+            <button type="button" data-action="language" data-language="en" lang="en" aria-pressed="false">English</button>
+          </div>
+        </div>
+          <button class="open-connections" type="button" data-action="manage-adapters">
+            <span class="icon" data-icon="plug"></span>Model connections<span class="icon" data-icon="arrowRight"></span>
+          </button>
+          <div class="settings-group">
+          <div class="settings-label">Color theme</div>
+          <div class="theme-grid" id="theme-grid">
+            <button class="theme-choice" data-action="theme-choice" data-theme-choice="paper"><span class="theme-preview theme-preview-paper"></span><span>Paper</span></button>
+            <button class="theme-choice" data-action="theme-choice" data-theme-choice="sky"><span class="theme-preview theme-preview-sky"></span><span>Sky</span></button>
+            <button class="theme-choice" data-action="theme-choice" data-theme-choice="lavender"><span class="theme-preview theme-preview-lavender"></span><span>Lavender</span></button>
+            <button class="theme-choice" data-action="theme-choice" data-theme-choice="forest"><span class="theme-preview theme-preview-forest"></span><span>Forest</span></button>
+            <button class="theme-choice" data-action="theme-choice" data-theme-choice="graphite"><span class="theme-preview theme-preview-graphite"></span><span>Graphite</span></button>
+          </div>
+        </div>
+        <div class="settings-group settings-controls">
+          <label class="settings-control" for="accent-color-input"><span><strong>Accent color</strong><small>Buttons, highlights and status indicators</small></span><input id="accent-color-input" type="color" value="#d7ff8e" /></label>
+          <label class="settings-control" for="text-scale-input"><span><strong>Text size</strong><small>Adjust the whole workspace for comfortable reading</small></span><input id="text-scale-input" type="range" min="0.95" max="1.16" step="0.01" value="1" /></label>
+        </div>
+        <div class="settings-footer"><span class="settings-note">Saved on this computer</span><button class="primary-button" data-action="close-settings">Done</button></div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="profile-modal" hidden>
+      <div class="modal profile-modal" role="dialog" aria-modal="true" aria-labelledby="profile-title">
+        <div class="modal-header">
+          <div><h2 id="profile-title">Profile</h2><p class="settings-intro">Choose the name and avatar shown for your messages.</p></div>
+          <button class="icon-button subtle" data-action="close-profile" aria-label="Close profile"><span class="icon" data-icon="close"></span></button>
+        </div>
+        <label class="field-label" for="profile-name-input">Display name</label>
+        <input id="profile-name-input" class="text-input" placeholder="You" autocomplete="off" />
+        <div class="profile-avatar-editor">
+          <img id="profile-avatar-preview" class="profile-avatar-preview" src="assets/modeljam-mark.svg" alt="Avatar preview" />
+          <div class="profile-avatar-actions">
+            <label class="field-label" for="profile-avatar-input">Avatar</label>
+            <input id="profile-avatar-input" hidden type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" />
+            <button class="secondary-button" type="button" data-action="choose-avatar">Choose image</button>
+            <button class="secondary-button" data-action="reset-profile-avatar">Use ModelJam icon</button>
+          </div>
+        </div>
+        <div class="modal-actions"><button class="secondary-button" data-action="close-profile">Cancel</button><button class="primary-button" data-action="save-profile">Save profile</button></div>
+      </div>
+    </div>
+
+    <dialog class="room-dialog" id="memory-dialog" aria-labelledby="memory-heading">
+      <form id="memory-form">
+        <div class="modal-header">
+          <h2 id="memory-heading">Add memory</h2>
+          <button class="icon-button" type="button" data-action="close-dialog" aria-label="Close"><span data-icon="close"></span></button>
+        </div>
+        <div class="dialog-context" id="memory-origin"></div>
+        <label for="memory-title">Title <span>(optional)</span></label>
+        <input class="text-input" id="memory-title" type="text" autocomplete="off" placeholder="e.g. Export rules" />
+        <label for="memory-copy">Note</label>
+        <textarea class="text-input" id="memory-copy" rows="5" required placeholder="A decision, fact or constraint to remember"></textarea>
+        <div class="memory-sharing-row">
+          <label class="room-control"><input type="checkbox" id="memory-enabled" />Share with models in this room</label>
+          <output id="memory-size" aria-label="Total shared memory size in characters" for="memory-copy memory-title memory-enabled"></output>
+        </div>
+        <label class="room-control"><input type="checkbox" id="memory-pinned" />Keep at the top</label>
+        <p class="dialog-warning" role="alert" id="memory-warning" hidden></p>
+        <div class="modal-actions">
+          <button id="memory-delete" class="dialog-remove" type="button" hidden>Delete</button>
+          <button class="secondary-button" type="button" data-action="close-dialog">Cancel</button>
+          <button class="primary-button" id="memory-save" type="submit">Save</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="room-dialog" id="discussion-dialog" aria-labelledby="discussion-heading">
+      <form id="discussion-form">
+        <div class="modal-header">
+          <h2 id="discussion-heading">Room settings</h2>
+          <button class="icon-button" type="button" data-action="close-dialog" aria-label="Close"><span data-icon="close"></span></button>
+        </div>
+        <div class="dialog-context" id="discussion-room"></div>
+        <label class="room-limit">Round table call limit
+          <input class="text-input" type="number" id="discussion-limit" min="2" max="8" step="1" required />
+        </label>
+        <p>Includes the first answer. Models can ask another participant to respond with an @ mention. Each turn uses model quota.</p>
+        <label class="room-control"><input type="checkbox" id="discussion-memory" />Use shared memory</label>
+        <p>Include active notes with each request in this room. Turning this off cannot recall notes already sent.</p>
+        <label class="room-control"><input type="checkbox" id="discussion-suggest" />Suggest memories in Round table</label>
+        <p>Suggestions stay local until you review and share them.</p>
+        <label class="room-control"><input type="checkbox" id="discussion-history">Keep API conversations in context</label>
+        <p>Include up to three recent exchanges with the same API in this room. This excludes workflows.</p>
+        <p class="dialog-warning" role="alert" id="discussion-warning" hidden></p>
+        <div class="modal-actions">
+          <button class="secondary-button" type="button" data-action="close-dialog">Cancel</button>
+          <button class="primary-button" type="submit">Save</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog class="room-dialog" id="model-id-dialog" aria-labelledby="model-id-title">
+      <form id="model-id-form">
+        <h2 id="model-id-title">Custom model ID</h2>
+        <label for="custom-model"></label>
+        <input class="text-input" id="custom-model" required maxlength="256" autocomplete="off" autocapitalize="none" spellcheck="false">
+        <p id="model-id-warning" role="alert" class="dialog-warning" hidden></p>
+        <div class="modal-actions">
+          <button type="button" class="secondary-button" data-action="close-dialog">Cancel</button>
+          <button type="submit" class="primary-button">Save</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog class="room-dialog" id="connections-dialog" aria-labelledby="connections-title">
+
+      <header class="wf-header">
+        <h2 id="connections-title">Model connections</h2>
+        <button type="button" class="icon-button" data-action="close-dialog" aria-label="Close"><span data-icon="close"></span></button>
+      </header>
+      <section class="connections-main">
+        <div class="connections-summary">
+          <span id="connections-count" aria-live="polite"></span>
+          <button type="button" class="secondary-button" id="detect-connections">Detect connections</button>
+        </div>
+        <div id="connection-list"></div>
+        <div class="connections-detail" id="connection-detail" hidden></div>
+      </section>
+      <footer class="wf-footer"><span id="connection-message" role="status"></span>
+        <button type="button" class="primary-button" data-action="close-dialog">Done</button>
+      </footer>
+    </dialog>
+
+    <dialog id="workflow-run" aria-labelledby="workflow-run-title">
+      <header class="wf-header">
+        <h2 id="workflow-run-title"></h2>
+        <button class="icon-button" type="button" data-action="close-dialog" aria-label="Close"><span data-icon="close"></span></button>
+      </header>
+      <div class="wf-run-body">
+        <div class="wf-viewport">
+          <div class="wf-graph" role="group" aria-label="Execution order"></div>
+        </div>
+        <section id="workflow-output" aria-label="Role output"></section>
+      </div>
+      <footer class="wf-footer">
+        <div class="wf-status" aria-live="polite"></div>
+        <button class="wf-cancel" type="button" data-action="stop-run">Stop</button>
+        <button class="wf-cancel" type="button" data-action="close-dialog">Close</button>
+      </footer>
+    </dialog>
+
+    <dialog id="workflow-dialog" aria-labelledby="workflow-title">
+      <form id="workflow-form" autocomplete="off">
+        <header class="wf-header">
+          <h2 id="workflow-title">Custom workflows</h2>
+          <div class="wf-share">
+            <input type="file" id="workflow-file" accept=".json,application/json" hidden>
+            <button type="button" id="workflow-import" class="wf-text" title="Load a workflow file">Import</button>
+            <button type="button" id="workflow-export" class="wf-text" title="Save roles and instructions as a file">Export</button>
+          </div>
+          <button class="icon-button" type="button" data-workflow="cancel" aria-label="Close"><span data-icon="close"></span></button>
+        </header>
+        <div class="wf-body">
+          <nav id="workflow-templates" aria-label="Workflow templates"></nav>
+          <section class="wf-editor" aria-label="Workflow graph">
+            <div class="wf-title-row">
+              <input id="workflow-name" maxlength="36" aria-label="Workflow name" />
+              <button type="button" class="wf-text" data-workflow="reset">Reset template</button>
+            </div>
+            <p id="workflow-description"></p>
+            <div class="wf-viewport">
+              <div id="workflow-stages" class="wf-graph" role="group" aria-label="Execution order"></div>
+            </div>
+            <div class="wf-options">
+              <button type="button" class="wf-add" data-workflow="add-stage"><span data-icon="plus"></span>Add stage</button>
+              <label id="workflow-gate-row" hidden><input type="checkbox" id="workflow-gate"><span id="workflow-gate-label"></span></label>
+            </div>
+          </section>
+          <section id="workflow-inspector" aria-label="Role settings"></section>
+        </div>
+        <footer class="wf-footer">
+          <div class="wf-status" aria-live="polite">
+            <span id="workflow-cost"></span>
+            <span id="workflow-warning" role="alert" hidden></span>
+          </div>
+          <span class="wf-gesture">Click a role to edit it. Drag to swap members.</span>
+          <button type="button" class="wf-cancel" data-workflow="cancel">Cancel</button>
+          <button type="submit" class="wf-apply" id="workflow-apply">Use workflow</button>
+        </footer>
+      </form>
+    </dialog>
+    <dialog class="room-dialog" id="leave-dialog" aria-labelledby="leave-title">
+      <h2 id="leave-title"></h2>
+      <p>Leaving removes this room and its local messages. Copies held by providers are unaffected.</p>
+      <div class="modal-actions">
+        <button type="button" class="secondary-button" autofocus data-action="close-dialog">Cancel</button>
+        <button type="button" class="dialog-remove" data-action="confirm-leave">Leave room</button>
+      </div>
+    </dialog>
+    <dialog class="room-dialog" id="room-options-dialog" aria-labelledby="room-options-heading">
+      <form id="room-options-form">
+        <div class="modal-header">
+          <h2 id="room-options-heading">Room options</h2>
+          <button type="button" class="icon-button" data-action="close-dialog" aria-label="Close"><span data-icon="close"></span></button>
+        </div>
+        <label for="edit-room-name">Room name</label>
+        <input class="text-input" id="edit-room-name" required maxlength="90" autocomplete="off">
+        <label for="edit-room-purpose">Purpose <span>(optional)</span></label>
+        <textarea class="text-input" id="edit-room-purpose" rows="3" maxlength="1200"></textarea>
+        <label class="share-instructions"><input id="edit-purpose-shared" type="checkbox">Include this purpose in model requests</label>
+        <div class="modal-actions">
+          <button id="export-transcript" type="button" class="help-link">Export chat (.md)</button>
+          <button type="button" class="secondary-button" data-action="close-dialog">Cancel</button>
+          <button type="submit" class="primary-button">Save</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog class="room-dialog" id="room-search-dialog" aria-labelledby="search-title">
+      <div class="modal-header">
+        <h2 id="search-title">Search room</h2>
+        <button type="button" class="icon-button" data-action="close-dialog" aria-label="Close"><span data-icon="close"></span></button>
+      </div>
+      <input id="room-search-query" type="search" class="text-input" placeholder="Search messages and workflow steps" aria-label="Search room" autocomplete="off">
+      <div id="search-results"></div>
+      <p role="status" id="room-search-count"></p>
+    </dialog>
+    <script src="i18n.js"></script>
+    <script src="quota-ui.js"></script>
+    <script src="starters.js"></script>
+    <script src="workflow.js"></script>
+    <script src="workflow-editor.js"></script>
+    <script src="collaboration.js"></script>
+    <script src="discussion.js"></script>
+    <script src="connections.js"></script>
+    <script src="room-memory.js"></script>
+    <script src="workspace-tools.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
