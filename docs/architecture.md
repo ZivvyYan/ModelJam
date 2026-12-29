@@ -4,6 +4,11 @@
 
 ModelJam is a Windows desktop client. The renderer plans conversations locally. The main process talks to the providers selected for a room. A single question can incur several separate provider calls.
 
+<picture><source media="(max-width: 700px)" srcset="images/architecture-en-compact.svg"><img src="images/architecture-en.svg" width="100%" alt="The local controller schedules members, talks to the selected account or provider API, then returns public replies to the room"></picture>
+
+<details>
+<summary><b>Follow a message through the four routing modes</b></summary>
+
 ```mermaid
 flowchart LR
   Q[Question] --> R{Room mode}
@@ -17,6 +22,8 @@ flowchart LR
   B --> A[Claude]
   B --> D[DeepSeek]
 ```
+
+</details>
 
 ## What gets sent
 
